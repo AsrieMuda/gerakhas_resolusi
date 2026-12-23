@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ms"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pemantauan tindakan PKP/PPKP</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1a17);--ink:light-dark(#10211d,#eaf3ee);--mut:light-dark(#50635d,#a3b8b0);--line:light-dark(#d5dfda,#2a3d37);--soft:light-dark(#f1f6f2,#152722);--p:light-dark(#c93c26,#ff806c);--s:light-dark(#a56a00,#f0b64a);--k:light-dark(#3b6fa0,#86b6e2);--deep:#00463c;--lime:#e6f5c8}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,b.n{font-family:"Inter Tight",Inter,sans-serif;font-weight:700;line-height:1.08;margin:0}
+.band{padding:clamp(24px,4vw,48px) max(16px,calc((100vw - 1240px)/2),4vw)}
+button,select,input,textarea{font:inherit;color:inherit}
+button,select{min-height:44px;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:0 14px;cursor:pointer}
+:focus-visible{outline:3px solid #ff6f59;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--deep);color:#fff}
+header h1{font-size:clamp(32px,5vw,48px);max-width:20ch}
+header p{margin:10px 0 0;max-width:66ch;color:#d3e6de}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:28px 56px;align-items:end;margin-top:28px}
+.big{font-size:clamp(72px,13vw,132px)!important;color:var(--lime);display:block;letter-spacing:-.03em;line-height:.9!important}
+.pr{display:grid;gap:14px}.pr div{display:grid;grid-template-columns:8.5em minmax(0,1fr) 3.2em;gap:12px;align-items:center}
+.pr i{height:14px;background:#ffffff26;border-radius:3px;overflow:hidden}.pr i u{display:block;height:100%;background:var(--lime)}
+.pr span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.k{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin-top:32px;border-top:1px solid #ffffff40}
+.k div{padding:14px 12px 0 0;font-size:14px;color:#d3e6de}.k b{display:block;font-size:34px;color:#fff}.k .bad b{color:#ff9b8a}
+@media(max-width:700px){.top{grid-template-columns:minmax(0,1fr)}.k{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+<header class="band">
+<h1>Pemantauan tindakan PKP/PPKP</h1>
+<p>Susulan mesyuarat bersama Ketua Pengarah Kesihatan, 23 Disember 2026. Resolusi 1–3 perlu diperincikan dalam tempoh tiga bulan, iaitu sekitar 23 Mac 2027.</p>
+<div class="top"><div><b class="n big" id="all">–</b><span>kemajuan keseluruhan (purata semua tugas)</span></div><div class="pr" id="pr"></div></div>
+<div class="k" id="k"></div>
+</header>
+<style>
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:16px 0 8px}
+.bar .sp{flex:1}.seg{display:flex}.seg button{border-radius:0;margin-left:-1px}.seg button:first-child{border-radius:8px 0 0 8px}.seg button:last-child{border-radius:0 8px 8px 0}
+.seg [aria-pressed=true]{background:var(--deep);color:#fff;border-color:var(--deep)}
+#st{font-size:14px;color:var(--mut);margin:0}
+.g{position:relative;margin-top:16px}
+.r{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:0 20px;align-items:center;width:100%;text-align:left;border:0;border-top:1px solid var(--line);border-radius:0;padding:10px 0;background:none}
+.r strong{font-weight:600;display:block;line-height:1.3}.r small{font-size:13px;color:var(--mut);display:block}
+.t{position:relative;height:34px;background:repeating-linear-gradient(90deg,var(--soft) 0 100%)}
+.t .m{position:absolute;top:0;bottom:0;border-left:1px solid var(--line)}
+.t .b{position:absolute;top:6px;bottom:6px;border-radius:4px;background:color-mix(in srgb,var(--c) 32%,var(--bg));overflow:hidden;min-width:5px}
+.t .b u{display:block;height:100%;background:var(--c)}
+.t .now{position:absolute;top:0;bottom:0;border-left:2px solid var(--ink)}.t .due{position:absolute;top:0;bottom:0;border-left:2px dashed #ff6f59}
+.ax{position:sticky;top:0;background:var(--bg);z-index:2;border:0}.ax .t{background:none;height:44px;font-size:13px;color:var(--mut)}
+.ax .t span{position:absolute;bottom:2px;white-space:nowrap;padding-left:4px}.ax .t em{position:absolute;top:0;font-style:normal;font-weight:600;white-space:nowrap;color:var(--ink)}
+.h{display:flex;align-items:baseline;gap:10px;padding:22px 0 8px}.h h2{font-size:22px;color:var(--c)}.h span{font-size:14px;color:var(--mut)}
+.late{color:var(--p)!important;font-weight:600}
+.cal .t span{position:absolute;top:6px;bottom:6px;background:var(--line);border-radius:4px;font-size:13px;padding:0 5px;white-space:nowrap;overflow:hidden}
+@media(max-width:700px){.r{grid-template-columns:minmax(0,1fr);gap:6px}.ax>span,.bar .sp{display:none}.t{height:26px}.t .b{top:4px;bottom:4px}}
+</style>
+<main class="band">
+<h2 style="font-size:32px">Carta Gantt</h2>
+<div class="bar"><div class="seg" role="group" aria-label="Tempoh"><button id="z0">3 bulan pertama</button><button id="z1">Setahun</button></div>
+<select id="fs" aria-label="Tapis status"><option value="">Semua status</option><option>Belum mula</option><option>Sedang berjalan</option><option>Tergendala</option><option>Lewat</option><option>Selesai</option></select>
+<span class="sp"></span><button id="cp">Salin ringkasan</button></div>
+<p id="st" role="status">Memuatkan kemajuan terkini…</p>
+<div class="g" id="g"></div>
+</main>
+<style>
+footer{background:var(--soft);font-size:15px}footer p{max-width:76ch;margin:0 0 10px}footer small{font-size:13px;color:var(--mut)}
+</style>
+<footer class="band">
+<p><b>Cadangan untuk pengesahan.</b> Hanya tempoh tiga bulan bagi Resolusi 1–3 dinyatakan dalam mesyuarat. Tarikh lain, keutamaan dan sebahagian penetapan tanggungjawab ialah cadangan.</p>
+<p>Disediakan daripada transkrip suntingan berbentuk parafrasa, bukan minit rasmi. Halaman ini bukan dokumen rasmi KKM.</p>
+<p>Tarikh Ramadan dan Aidilfitri 2027 ialah jangkaan, tertakluk pada pengumuman rasmi.</p>
+<small>SrieMatjeri</small>
+</footer>
+<script>
+// TAMPAL URL WEB APP APPS SCRIPT DI SINI (berakhir dengan /exec)
+const API_URL = "";
+</script>
+<script>{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const T=(id,prio,res,title,owner,start,end)=>({id,prio,res,title,owner,start,end,pct:0,blocked:false,note:''});
+const KA='TKPK (Kesihatan Awam) dan TKPK (Keselamatan dan Kualiti Makanan)',JT='Jawatankuasa teknikal',KS='Kesatuan / urus setia';
+const base=[
+T('t01','p','R1–R7','Sahkan keputusan KPK secara bertulis',KS,'2026-12-24','2027-01-08'),
+T('t02','p','R1–R3','Tubuhkan jawatankuasa teknikal dan terma rujukan',KA,'2026-12-28','2027-01-15'),
+T('t03','p','PDK','Dapatkan maklum balas bertulis tentang definisi PDK','Kesatuan','2027-01-04','2027-01-31'),
+T('t04','p','R1','Petakan fungsi jawatan PTM dan PKP/PPKP',JT,'2027-01-16','2027-01-31'),
+T('t05','p','R2','Draf pekeliling sempadan kuasa, skop tugas dan line of command',JT,'2027-02-01','2027-02-28'),
+T('t06','p','R3','Draf carta organisasi dan carta fungsi penguatkuasaan',JT,'2027-02-01','2027-02-28'),
+T('t07','p','R1–R3','Muktamadkan draf dan kemukakan kepada KPK',KA,'2027-03-01','2027-03-23'),
+T('t08','s','Umum','Makluman seragam kepada anggota lapangan','Kesatuan dan persatuan','2027-01-04','2027-01-15'),
+T('t09','s','R4–R5','Kumpul data beban kerja, norma dan justifikasi jawatan','Kesatuan, wakil PKP dan pihak sumber manusia','2027-01-18','2027-03-31'),
+T('t10','s','R6','Analisis jurang kompetensi dan draf pelan latihan',JT,'2027-03-01','2027-04-30'),
+T('t11','s','R1–R7','Mesyuarat susulan bersama KPK',KS,'2027-03-24','2027-03-31'),
+T('t12','s','R4–R5','Sediakan kertas perjawatan dan kemukakan kepada JPA','Pihak sumber manusia bersama wakil PKP','2027-04-01','2027-06-30'),
+T('t13','s','R4–R7','Laporan kemajuan setiap suku tahun',KS,'2027-04-01','2027-12-31'),
+T('t14','s','R6','Laksanakan pelan latihan dan instrumentasi','Penyelaras latihan (belum dinamakan)','2027-07-01','2027-12-31'),
+T('t15','k','R7','Terma rujukan kajian penggabungan penguatkuasaan',KA,'2027-05-01','2027-06-30'),
+T('t16','k','R7','Jalankan kajian dan sediakan laporan','Pasukan kajian (belum dinamakan)','2027-07-01','2027-12-31'),
+T('t17','k','Umum','Kemas kini sejarah profesion dan bahan slaid (ikut keperluan)','Kesatuan dan persatuan','2027-02-01','2027-12-31')];
+const P={p:'Penting',s:'Sederhana',k:'Kurang penting'},M=['Jan','Feb','Mac','Apr','Mei','Jun','Jul','Ogos','Sep','Okt','Nov','Dis'];
+const day=s=>{const[a,b,c]=String(s).split('-').map(Number);return Date.UTC(a,b-1,c)/864e5};
+const today=()=>{const n=new Date;return Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())/864e5};
+const fd=s=>{const[a,b,c]=String(s).split('-').map(Number);return c+' '+M[b-1]+' '+a};
+let rows=null,live=false,zoom=0;
+try{zoom=+localStorage.getItem('zoom')||0}catch{}
+const tasks=()=>{const o=rows||base;
+ return o.map(t=>({...t,pct:Math.max(0,Math.min(100,+t.pct||0)),prio:P[t.prio]?t.prio:'s'})).sort((a,b)=>day(a.start)-day(b.start)||day(a.end)-day(b.end))};
+const stat=t=>t.pct>=100?'Selesai':day(t.end)<today()?'Lewat':t.blocked?'Tergendala':t.pct>0?'Sedang berjalan':'Belum mula';
+const avg=a=>a.length?Math.round(a.reduce((s,t)=>s+t.pct,0)/a.length):0;
+const draw=()=>{
+ const a=tasks(),n=today(),c=s=>a.filter(t=>stat(t)===s).length,v=x=>live?x:'–';
+ $('all').textContent=live?avg(a)+'%':'–';
+ $('pr').innerHTML=Object.keys(P).map(p=>{const x=avg(a.filter(t=>t.prio===p));return`<div><span>${P[p]}</span><i><u style="width:${live?x:0}%"></u></i><span>${live?x+'%':'–'}</span></div>`}).join('');
+ const left=day('2027-03-23')-n,soon=a.filter(t=>t.pct<100&&day(t.end)>=n&&day(t.end)-n<=14).length;
+ $('k').innerHTML=[[v(c('Selesai')+'/'+a.length),'tugas selesai'],[v(c('Sedang berjalan')),'sedang berjalan'],[v(c('Lewat')+c('Tergendala')),'lewat atau tergendala',live&&c('Lewat')+c('Tergendala')],[v(soon),'perlu siap dalam 14 hari'],[Math.abs(left),left>=0?'hari lagi ke 23 Mac 2027':'hari selepas 23 Mac 2027']].map(x=>`<div class="${x[2]?'bad':''}"><b class="n">${x[0]}</b>${x[1]}</div>`).join('');
+ const A=day('2026-12-21'),B=zoom?Math.max(day('2028-01-01'),...a.map(t=>day(t.end)+2)):day('2027-04-04'),x=d=>(d-A)/(B-A)*100;
+ $('z0').setAttribute('aria-pressed',!zoom);$('z1').setAttribute('aria-pressed',!!zoom);
+ let ms=[];for(let y=2027,m=0;;){const d=Date.UTC(y,m,1)/864e5;if(d>=B-3)break;ms.push([d,m,y]);if(++m>11){m=0;y++}if(ms.length>60)break}
+ const small=innerWidth<700,step=zoom?(small?3:1):1;
+ const lines=ms.map(m=>`<span class="m" style="left:${x(m[0])}%"></span>`).join('').replaceAll('span','i');
+ const mk=(n>=A&&n<=B?`<i class="now" style="left:${x(n)}%"></i>`:'')+`<i class="due" style="left:${x(day('2027-03-23'))}%"></i>`;
+ const D=x(day('2027-03-23')),N=x(n);
+ let h=`<div class="r ax"><span></span><div class="t">${ms.map((m,i)=>i%step?'':`<span style="left:${x(m[0])}%">${M[m[1]]}${m[1]==0?' '+m[2]:''}</span>`).join('')}${n>=A&&n<=B&&Math.abs(N-D)>24?`<em style="${N>80?'right:'+(100-N):'left:'+N}%">Hari ini</em>`:''}<em style="color:var(--p);${D>70?'right:'+(100-D):'left:'+D}%">Sasaran 23 Mac</em></div></div>`;
+ if(!zoom)h+=`<div class="r cal"><small>Takwim: Tahun Baharu Cina 6–7 Feb, Ramadan (dijangka mulai 8 Feb), Aidilfitri (dijangka 10 Mac)</small><div class="t">${lines}<span style="left:${x(day('2027-02-06'))}%;width:${x(day('2027-03-10'))-x(day('2027-02-06'))}%">Perayaan</span>${mk}</div></div>`;
+ const f=$('fs').value;let shown=0;
+ for(const p in P){const l=a.filter(t=>t.prio===p&&(!f||stat(t)===f)&&(zoom||day(t.start)<B));if(!l.length)continue;shown+=l.length;
+  h+=`<div class="h" style="--c:var(--${p})"><h2>${P[p]}</h2><span>${l.length} tugas</span></div>`+l.map(t=>{const s=stat(t),e=Math.min(day(t.end)+1,B),b=Math.max(day(t.start),A),len=day(t.end)+1-day(t.start);
+   const w=Math.max(0,x(e)-x(b)),pw=Math.max(0,Math.min(100,(day(t.start)+len*t.pct/100-b)/Math.max(1,e-b)*100));
+   return`<div class="r" style="--c:var(--${p})"><span><strong>${esc(t.title)}</strong><small>${esc(t.res)}${t.res?' · ':''}${esc(t.owner)}</small><small>${fd(t.start)} – ${fd(t.end)}${live?` · <span class="${s==='Lewat'||s==='Tergendala'?'late':''}">${s}, ${t.pct}%</span>`:''}</small>${t.note?`<small>${esc(t.note)}</small>`:''}</span><span class="t">${lines}<i class="b" style="left:${x(b)}%;width:${w}%"><u style="width:${pw}%"></u></i>${mk}</span></div>`}).join('')}
+ if(!shown)h+='<p>Tiada tugas dengan status ini.</p>';
+ const hid=zoom?0:a.filter(t=>day(t.start)>=B&&(!f||stat(t)===f)).length;
+ if(hid)h+=`<p>${hid} tugas lagi bermula selepas tempoh ini. Pilih Setahun untuk melihatnya.</p>`;
+ $('g').innerHTML=h;
+};
+$('z0').onclick=()=>{zoom=0;sz()};$('z1').onclick=()=>{zoom=1;sz()};const sz=()=>{try{localStorage.setItem('zoom',zoom)}catch{}draw()};
+$('fs').onchange=draw;addEventListener('resize',()=>draw());
+$('cp').onclick=async()=>{const a=tasks(),L=a.filter(t=>stat(t)==='Lewat'||stat(t)==='Tergendala'),n=today(),S=a.filter(t=>t.pct<100&&day(t.end)>=n&&day(t.end)-n<=14&&!L.includes(t)),li=t=>`- ${t.title} (${t.owner||'tiada penama'}, tamat ${fd(t.end)}${live?', '+t.pct+'%':''})`;
+ const d=new Date,s=`Kemajuan tindakan PKP/PPKP setakat ${d.getDate()} ${M[d.getMonth()]} ${d.getFullYear()}\n`+(live?`Keseluruhan: ${avg(a)}%\nSelesai: ${a.filter(t=>t.pct>=100).length}/${a.length}\n`:'')+(live&&L.length?`\nLewat atau tergendala:\n${L.map(li).join('\n')}\n`:'')+(S.length?`\nPerlu siap dalam 14 hari:\n${S.map(li).join('\n')}`:'');
+ try{await navigator.clipboard.writeText(s);$('cp').textContent='Sudah disalin'}catch{$('cp').textContent='Gagal disalin'}setTimeout(()=>$('cp').textContent='Salin ringkasan',2500)};
+const papar=(t,luar)=>{rows=t;live=true;const l=t.reduce((m,x)=>x.at>m?x.at:m,''),d=l&&new Date(l);
+ $('st').textContent=(luar?'Tidak dapat menghubungi pelayan, ini data terakhir yang disimpan. ':'')+(d?`Kemas kini terakhir: ${d.getDate()} ${M[d.getMonth()]} ${d.getFullYear()}, ${d.toTimeString().slice(0,5)}.`:'Belum ada kemas kini direkodkan.');draw()};
+const muat=async()=>{if(!API_URL){$('st').textContent='Paparan pelan sahaja. API_URL belum diisi.';return}
+ try{const c=new AbortController,tm=setTimeout(()=>c.abort(),20000),j=await(await fetch(API_URL,{signal:c.signal})).json();clearTimeout(tm);
+  if(!j.ok||!Array.isArray(j.tugas))throw 0;papar(j.tugas);try{localStorage.setItem('data',JSON.stringify(j.tugas))}catch{}}
+ catch{let s=null;try{s=JSON.parse(localStorage.getItem('data'))}catch{}
+  if(rows||s)papar(rows||s,true);else $('st').textContent='Paparan pelan sahaja. Kemajuan terkini tidak dapat dimuatkan, cuba buka semula sebentar lagi.'}};
+draw();muat();setInterval(muat,300000);
+}</script></body></html>
