@@ -42,6 +42,7 @@ header p{margin:10px 0 0;max-width:66ch;color:#d3e6de}
 #st{font-size:14px;color:var(--mut);margin:0}
 .g{position:relative;margin-top:16px}
 .r{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:0 20px;align-items:center;width:100%;text-align:left;border:0;border-top:1px solid var(--line);border-radius:0;padding:10px 0;background:none}
+button.r:hover{background:var(--soft)}
 .r strong{font-weight:600;display:block;line-height:1.3}.r small{font-size:13px;color:var(--mut);display:block}
 .t{position:relative;height:34px;background:repeating-linear-gradient(90deg,var(--soft) 0 100%)}
 .t .m{position:absolute;top:0;bottom:0;border-left:1px solid var(--line)}
@@ -59,7 +60,7 @@ header p{margin:10px 0 0;max-width:66ch;color:#d3e6de}
 <h2 style="font-size:32px">Carta Gantt</h2>
 <div class="bar"><div class="seg" role="group" aria-label="Tempoh"><button id="z0">3 bulan pertama</button><button id="z1">Setahun</button></div>
 <select id="fs" aria-label="Tapis status"><option value="">Semua status</option><option>Belum mula</option><option>Sedang berjalan</option><option>Tergendala</option><option>Lewat</option><option>Selesai</option></select>
-<span class="sp"></span><button id="cp">Salin ringkasan</button></div>
+<span class="sp"></span><button id="ak" hidden></button><button id="cp">Salin ringkasan</button></div>
 <p id="st" role="status">Memuatkan kemajuan terkini…</p>
 <div class="g" id="g"></div>
 </main>
@@ -72,6 +73,27 @@ footer{background:var(--soft);font-size:15px}footer p{max-width:76ch;margin:0 0 
 <p>Tarikh Ramadan dan Aidilfitri 2027 ialah jangkaan, tertakluk pada pengumuman rasmi.</p>
 <small>SrieMatjeri</small>
 </footer>
+<style>
+dialog{width:min(560px,calc(100vw - 24px));max-height:92vh;overflow:auto;border:0;border-radius:12px;padding:22px;background:var(--bg);color:var(--ink)}dialog::backdrop{background:#00201bb0}
+dialog h2{font-size:24px;margin-bottom:6px}dialog>p{margin:0 0 14px;font-size:14px;color:var(--mut)}form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}form[hidden]{display:none}
+label{font-size:14px;font-weight:600;display:grid;gap:5px}.w{grid-column:1/-1}label small{font-weight:400;color:var(--mut);font-size:13px}
+input:not([type=range],[type=checkbox]),textarea{width:100%;min-height:44px;padding:8px 11px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:16px;font-weight:400}
+input[type=range]{width:100%;height:44px;accent-color:#00796a}.ck{display:flex;align-items:center;gap:10px;min-height:44px}.ck input{width:22px;height:22px;flex:none}
+.go{display:flex;flex-wrap:wrap;gap:10px}.go [type=submit]{background:var(--deep);color:#fff}.er{color:var(--p);font-size:14px;margin:0}.er:empty{display:none}
+#lg{grid-column:1/-1;font-size:14px;border-top:1px solid var(--line);padding-top:12px}#lg p{margin:0 0 10px}#lg small{color:var(--mut);font-size:13px;display:block}
+button:disabled{opacity:.55}
+</style>
+<dialog id="d"><h2 id="dh"></h2><p id="ds"></p>
+<form id="fk"><label class="w">Kod akses<input id="kod" type="password" autocomplete="off" autocapitalize="characters" required><small>Kod peribadi daripada urus setia. Nama anda direkod mengikut kod ini.</small></label>
+<label class="w ck"><input id="ingat" type="checkbox">Ingat kod pada peranti ini</label>
+<p class="er w" id="ek" role="alert"></p><div class="go w"><button type="submit" id="sk">Teruskan</button><button type="button" class="cl">Tutup</button></div></form>
+<form id="f" hidden><label class="w"><span>Siap: <output id="po">0</output>%</span><input id="pct" type="range" min="0" max="100" step="5"></label>
+<label class="w ck"><input id="blocked" type="checkbox">Tergendala</label>
+<label class="w">Catatan kemajuan<textarea id="note" rows="3" maxlength="600"></textarea><small>Dipaparkan kepada umum. Jangan tulis perkara sulit.</small></label>
+<label>Mula<input id="start" type="date" required></label><label>Tamat<input id="end" type="date" required></label>
+<label class="w">Tanggungjawab<input id="owner" maxlength="160"></label>
+<p class="er w" id="er" role="alert"></p><div class="go w"><button type="submit" id="sv">Simpan</button><button type="button" class="cl">Tutup</button></div>
+<div id="lg"></div></form></dialog>
 <script>
 // TAMPAL URL WEB APP APPS SCRIPT DI SINI (berakhir dengan /exec)
 const API_URL = "https://script.google.com/macros/s/AKfycbyepgvF-gDJdFY1rWFbULCHNVxgtPCktPV_7kgeq52OdWkhIMrYxvCw6eAjq67Dzbbvtg/exec";
@@ -127,7 +149,7 @@ const draw=()=>{
  for(const p in P){const l=a.filter(t=>t.prio===p&&(!f||stat(t)===f)&&(zoom||day(t.start)<B));if(!l.length)continue;shown+=l.length;
   h+=`<div class="h" style="--c:var(--${p})"><h2>${P[p]}</h2><span>${l.length} tugas</span></div>`+l.map(t=>{const s=stat(t),e=Math.min(day(t.end)+1,B),b=Math.max(day(t.start),A),len=day(t.end)+1-day(t.start);
    const w=Math.max(0,x(e)-x(b)),pw=Math.max(0,Math.min(100,(day(t.start)+len*t.pct/100-b)/Math.max(1,e-b)*100));
-   return`<div class="r" style="--c:var(--${p})"><span><strong>${esc(t.title)}</strong><small>${esc(t.res)}${t.res?' · ':''}${esc(t.owner)}</small><small>${fd(t.start)} – ${fd(t.end)}${live?` · <span class="${s==='Lewat'||s==='Tergendala'?'late':''}">${s}, ${t.pct}%</span>`:''}</small>${t.note?`<small>${esc(t.note)}</small>`:''}</span><span class="t">${lines}<i class="b" style="left:${x(b)}%;width:${w}%"><u style="width:${pw}%"></u></i>${mk}</span></div>`}).join('')}
+   return`<button class="r" data-id="${esc(t.id)}" style="--c:var(--${p})"><span><strong>${esc(t.title)}</strong><small>${esc(t.res)}${t.res?' · ':''}${esc(t.owner)}</small><small>${fd(t.start)} – ${fd(t.end)}${live?` · <span class="${s==='Lewat'||s==='Tergendala'?'late':''}">${s}, ${t.pct}%</span>`:''}</small>${t.note?`<small>${esc(t.note)}</small>`:''}</span><span class="t">${lines}<i class="b" style="left:${x(b)}%;width:${w}%"><u style="width:${pw}%"></u></i>${mk}</span></button>`}).join('')}
  if(!shown)h+='<p>Tiada tugas dengan status ini.</p>';
  const hid=zoom?0:a.filter(t=>day(t.start)>=B&&(!f||stat(t)===f)).length;
  if(hid)h+=`<p>${hid} tugas lagi bermula selepas tempoh ini. Pilih Setahun untuk melihatnya.</p>`;
@@ -145,5 +167,36 @@ const muat=async()=>{if(!API_URL){$('st').textContent='Paparan pelan sahaja. API
   if(!j.ok||!Array.isArray(j.tugas))throw 0;papar(j.tugas);try{localStorage.setItem('data',JSON.stringify(j.tugas))}catch{}}
  catch{let s=null;try{s=JSON.parse(localStorage.getItem('data'))}catch{}
   if(rows||s)papar(rows||s,true);else $('st').textContent='Paparan pelan sahaja. Kemajuan terkini tidak dapat dimuatkan, cuba buka semula sebentar lagi.'}};
-draw();muat();setInterval(muat,300000);
+
+let kod='',nama='',log=[],cur=null,lihat='';
+try{kod=sessionStorage.getItem('kod')||localStorage.getItem('kod')||''}catch{}
+const hantar=async o=>{const c=new AbortController,tm=setTimeout(()=>c.abort(),30000);
+ try{return await(await fetch(API_URL,{method:'POST',body:JSON.stringify({...o,kod}),signal:c.signal})).json()}finally{clearTimeout(tm)}};
+const lupa=()=>{kod=nama='';log=[];try{sessionStorage.removeItem('kod');localStorage.removeItem('kod')}catch{}akaun()};
+const akaun=()=>{$('ak').hidden=!nama;$('ak').textContent='Log keluar: '+nama};
+const masa=s=>{const d=new Date(s);return isNaN(d)?'':`${d.getDate()} ${M[d.getMonth()]} ${d.getFullYear()}, ${d.toTimeString().slice(0,5)}`};
+const sejarah=()=>{const l=log.filter(x=>x.id===cur).slice(0,10);$('lg').innerHTML='<p><b>Sejarah kemas kini</b></p>'+(l.length?l.map(x=>`<p>${esc(x.ubah)}${x.nota?'<br>'+esc(x.nota):''}<small>${esc(x.nama)}, ${esc(masa(x.at))}</small></p>`).join(''):'<p>Belum ada rekod.</p>')};
+const borang=()=>{const t=tasks().find(t=>t.id===cur);if(!t){$('d').close();return}
+ $('fk').hidden=true;$('f').hidden=false;$('ds').textContent='Dikemas kini sebagai '+nama;lihat=t.at||'';
+ for(const k of['pct','note','start','end','owner'])$(k).value=t[k];$('blocked').checked=t.blocked;$('po').value=$('pct').value;$('er').textContent='';sejarah()};
+const masuk=async()=>{$('sk').disabled=true;$('ek').textContent='Menyemak kod…';
+ try{const j=await hantar({aksi:'masuk'});if(j.ok){nama=j.nama;log=j.log||[];$('ek').textContent='';akaun();if(cur)borang();return true}
+  if(j.sebab==='kod'){lupa();$('ek').textContent='Kod tidak sah atau tidak aktif. Semak dengan urus setia.'}else $('ek').textContent='Pelayan tidak dapat memproses permintaan. Cuba lagi.'}
+ catch{$('ek').textContent='Tidak dapat menghubungi pelayan. Cuba lagi.'}finally{$('sk').disabled=false}};
+$('g').onclick=e=>{const b=e.target.closest('[data-id]');if(!b)return;cur=b.dataset.id;const t=tasks().find(t=>t.id===cur);$('dh').textContent=t.title;$('d').showModal();
+ if(!live){$('fk').hidden=false;$('f').hidden=true;$('ds').textContent='';$('ek').textContent='Data terkini belum dimuatkan. Tutup dan cuba sebentar lagi.';$('sk').disabled=true;return}
+ $('sk').disabled=false;if(nama)borang();else{$('f').hidden=true;$('fk').hidden=false;$('ek').textContent='';$('ds').textContent='Masukkan kod untuk mengemas kini tugas ini.';$('kod').value=kod;if(kod)masuk()}};
+$('fk').onsubmit=async e=>{e.preventDefault();kod=$('kod').value.trim();if(await masuk())try{($('ingat').checked?localStorage:sessionStorage).setItem('kod',kod)}catch{}};
+$('ak').onclick=lupa;document.querySelectorAll('.cl').forEach(b=>b.onclick=()=>$('d').close());$('d').onclose=()=>{cur=null;$('kod').value=''};
+$('pct').oninput=()=>$('po').value=$('pct').value;
+$('f').onsubmit=async e=>{e.preventDefault();const id=cur,o={pct:+$('pct').value,blocked:$('blocked').checked,note:$('note').value,start:$('start').value,end:$('end').value,owner:$('owner').value};
+ if(o.end<o.start){$('er').textContent='Tarikh tamat mesti selepas tarikh mula.';return}
+ $('sv').disabled=true;$('er').textContent='Menyimpan…';
+ try{const j=await hantar({aksi:'simpan',id,lihat,data:o});if(j.tugas)papar(j.tugas);if(j.log)log=j.log;
+  if(j.ok){if(cur===id)$('d').close();$('st').textContent='Disimpan. '+$('st').textContent}
+  else if(j.sebab==='konflik'){const t=tasks().find(t=>t.id===id);lihat=t?.at||'';$('er').textContent=`Orang lain baru mengemas kini tugas ini: ${t?.pct}%${t?.note?', "'+t.note+'"':''}. Tekan Simpan sekali lagi untuk menggantikannya dengan isian anda.`}
+  else if(j.sebab==='kod'){lupa();$('er').textContent='Kod tidak lagi aktif. Tutup dan masukkan kod semula.'}
+  else $('er').textContent={sama:'Tiada perubahan untuk disimpan.',sibuk:'Pelayan sibuk. Cuba lagi sebentar.',data:'Semak semula tarikh dan peratus.',tiada:'Tugas ini tiada lagi dalam Sheet.'}[j.sebab]||'Tidak dapat disimpan. Cuba lagi.'}
+ catch{$('er').textContent='Sambungan terputus. Semakan dibuat jika anda tekan Simpan sekali lagi.'}finally{$('sv').disabled=false}};
+draw();muat();setInterval(()=>{if(!document.hidden)muat()},60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)muat()});
 }</script></body></html>
